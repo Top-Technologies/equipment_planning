@@ -1,0 +1,28 @@
+{
+    'name': 'Equipment Planning',
+    'version': '19.0.1.0.0',
+    'category': 'Maintenance/Approvals',
+    'summary': 'Department and project equipment plans with plan-linked requisitions',
+    'author': 'Top System Solutions Technologies PLC',
+    'license': 'LGPL-3',
+    'depends': [
+        'maintenance',
+        'hr_maintenance',
+        'hr',
+        'approvals',
+        'mail',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/equipment_security.xml',
+        'data/approval_category_data.xml',
+        'views/equipment_plan_views.xml',
+        'views/approval_category_views.xml',
+        'views/approval_request_views.xml',
+        'views/equipment_fill_views.xml',
+        'views/menus.xml',
+    ],
+    'post_init_hook': 'post_init_hook',
+    'installable': True,
+    'application': False,
+}

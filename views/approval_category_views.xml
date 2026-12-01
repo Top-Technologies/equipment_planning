@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="approval_category_view_form_equipment" model="ir.ui.view">
+        <field name="name">approval.category.form.equipment</field>
+        <field name="model">approval.category</field>
+        <field name="inherit_id" ref="approvals.approval_category_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='option_settings']" position="inside">
+                <field name="is_equipment_request"/>
+                <field name="has_equipment_scope" string="Scope" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+                <field name="has_equipment_department" string="Department" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+                <field name="has_equipment_project" string="Project" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+                <field name="has_equipment_category" string="Equipment Category" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+                <field name="has_equipment_quantity" string="Quantity" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+                <field name="has_equipment_justification" string="Justification" widget="radio" options="{'horizontal': true}" invisible="not is_equipment_request"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_equipment_planning_root"
+        name="Equipment Planning"
+        parent="maintenance.menu_maintenance_title"
+        sequence="25"
+        groups="base.group_user"/>
+
+    <menuitem
+        id="menu_equipment_plan"
+        name="Plans"
+        parent="menu_equipment_planning_root"
+        action="equipment_plan_action"
+        sequence="10"
+        groups="maintenance.group_equipment_manager"/>
+
+    <menuitem
+        id="menu_equipment_requisition"
+        name="Equipment Requisitions"
+        parent="menu_equipment_planning_root"
+        action="approval_request_action_equipment"
+        sequence="20"
+        groups="base.group_user"/>
+</odoo>

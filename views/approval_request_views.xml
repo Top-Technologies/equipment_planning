@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="approval_request_view_form_equipment" model="ir.ui.view">
+        <field name="name">approval.request.form.equipment</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='request_status']" position="before">
+                <field name="equipment_unfilled_qty" invisible="1"/>
+                <button name="action_fill_equipment_units" type="object" string="Fill units"
+                    class="btn-primary" groups="maintenance.group_equipment_manager"
+                    invisible="not is_equipment_request or request_status != 'approved' or equipment_unfilled_qty &lt; 1"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="is_equipment_request" invisible="1"/>
+                <div class="o_equipment_plan_card border rounded p-3 mb-3" invisible="not is_equipment_request">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h3 class="mb-0">Equipment Plan Verification</h3>
+                            <div class="text-muted" invisible="not equipment_plan_id">
+                                <field name="equipment_plan_id" nolabel="1" class="oe_inline" readonly="1"
+                                    options="{'no_open': True}"/>
+                                <button name="action_open_active_equipment_plan" type="object" string="Open plan"
+                                    class="btn btn-link p-0 align-baseline" invisible="not equipment_plan_id"
+                                    groups="maintenance.group_equipment_manager"/>
+                                <field name="active_equipment_plan_id" invisible="1" groups="maintenance.group_equipment_manager"/>
+                                <field name="active_equipment_plan_name" invisible="1"/>
+                            </div>
+                        </div>
+                        <field name="equipment_quota_status" widget="badge" nolabel="1"
+                            decoration-success="equipment_quota_status == 'within_plan'"
+                            decoration-danger="equipment_quota_status == 'exceeds_plan'"
+                            decoration-warning="equipment_quota_status == 'no_plan'"/>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Planned</div>
+                                <div class="fs-3 fw-bold"><field name="planned_equipment_qty" nolabel="1"/></div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Current</div>
+                                <div class="fs-3 fw-bold"><field name="actual_equipment_qty" nolabel="1"/></div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Pipeline</div>
+                                <div class="fs-3 fw-bold"><field name="pipeline_equipment_qty" nolabel="1"/></div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Requested</div>
+                                <div class="fs-3 fw-bold">
+                                    <field name="requested_equipment_qty" nolabel="1" readonly="request_status != 'new'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="border rounded p-2 h-100">
+                                <div class="text-muted small">Net Remaining</div>
+                                <div class="fs-3 fw-bold text-success" invisible="equipment_quota_status != 'within_plan'">
+                                    <field name="equipment_forecast_balance" nolabel="1"/>
+                                </div>
+                                <div class="fs-3 fw-bold text-danger" invisible="equipment_quota_status != 'exceeds_plan'">
+                                    <field name="equipment_forecast_balance" nolabel="1"/>
+                                </div>
+                                <div class="fs-3 fw-bold text-warning" invisible="equipment_quota_status != 'no_plan'">
+                                    <field name="equipment_forecast_balance" nolabel="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-muted small mt-2">
+                        Pipeline is
+                        <field name="pending_equipment_qty" class="oe_inline" nolabel="1"/> pending +
+                        <field name="approved_open_equipment_qty" class="oe_inline" nolabel="1"/> approved still open.
+                        Approved still open includes units waiting for Fill units and units already opened for purchase.
+                        Current is active equipment in the selected department(s) and category.
+                    </div>
+                    <div class="alert alert-danger mt-3 mb-0" role="alert" invisible="equipment_quota_status != 'exceeds_plan'">
+                        This request is over the quota set on the equipment plan. Net remaining after this request is
+                        <field name="equipment_forecast_balance" class="oe_inline" nolabel="1"/>.
+                    </div>
+                    <div class="alert alert-warning mt-3 mb-0" role="alert" invisible="equipment_quota_status != 'no_plan'">
+                        Select an approved equipment plan, then an equipment category that appears on that plan.
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0" role="alert"
+                        invisible="request_status != 'approved' or equipment_unfilled_qty &lt; 1">
+                        <field name="equipment_unfilled_qty" class="oe_inline" nolabel="1"/>
+                        unit(s) are waiting. Fill units records a project transfer, an internal transfer, or opens purchase.
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//group[@name='request_details']" position="inside">
+                <field name="has_equipment_scope" invisible="1"/>
+                <field name="has_equipment_department" invisible="1"/>
+                <field name="has_equipment_project" invisible="1"/>
+                <field name="has_equipment_category" invisible="1"/>
+                <field name="has_equipment_quantity" invisible="1"/>
+                <field name="has_equipment_justification" invisible="1"/>
+                <field name="allowed_equipment_category_ids" invisible="1"/>
+                <field name="equipment_plan_id" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request"
+                    required="is_equipment_request"
+                    options="{'no_create': True}"/>
+                <field name="equipment_plan_scope" readonly="1"
+                    invisible="not is_equipment_request or has_equipment_scope == 'no'"
+                    force_save="1"/>
+                <field name="equipment_department_id" readonly="1"
+                    invisible="not is_equipment_request or equipment_plan_scope != 'department'"
+                    force_save="1"/>
+                <field name="equipment_department_mode" invisible="1" force_save="1"/>
+                <field name="equipment_department_ids" widget="many2many_tags" readonly="1"
+                    invisible="not is_equipment_request or equipment_plan_scope != 'project'"
+                    force_save="1"/>
+                <field name="equipment_new_department_name" invisible="1"/>
+                <field name="equipment_category_id" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request or has_equipment_category == 'no'"
+                    required="is_equipment_request and has_equipment_category == 'required'"
+                    domain="[('id', 'in', allowed_equipment_category_ids)]"/>
+                <field name="equipment_date_start" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request or not equipment_plan_id"
+                    required="is_equipment_request and equipment_plan_id"/>
+                <field name="equipment_date_end" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request or not equipment_plan_id"
+                    required="is_equipment_request and equipment_plan_id"/>
+                <field name="requested_equipment_qty" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request or has_equipment_quantity == 'no'"
+                    required="is_equipment_request and has_equipment_quantity == 'required'"/>
+                <field name="equipment_justification_reason" readonly="request_status != 'new'"
+                    invisible="not is_equipment_request or has_equipment_justification == 'no'"
+                    required="is_equipment_request and has_equipment_justification == 'required'"/>
+            </xpath>
+            <xpath expr="//page[@name='description']" position="after">
+                <page string="Filled units" name="equipment_units" invisible="not is_equipment_request"
+                    groups="maintenance.group_equipment_manager">
+                    <field name="equipment_unit_ids" readonly="1">
+                        <list>
+                            <field name="fill_type"/>
+                            <field name="equipment_id"/>
+                            <field name="department_id"/>
+                            <field name="create_date" string="Filled on"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="approval_request_view_list_equipment" model="ir.ui.view">
+        <field name="name">approval.request.list.equipment</field>
+        <field name="model">approval.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="request_owner_id" widget="many2one_avatar_user"/>
+                <field name="equipment_plan_id"/>
+                <field name="equipment_plan_scope"/>
+                <field name="equipment_department_id"/>
+                <field name="equipment_department_ids" widget="many2many_tags" optional="show"/>
+                <field name="equipment_category_id"/>
+                <field name="equipment_date_start" optional="show"/>
+                <field name="equipment_date_end" optional="show"/>
+                <field name="requested_equipment_qty"/>
+                <field name="equipment_forecast_balance"/>
+                <field name="equipment_quota_status" widget="badge"
+                    decoration-success="equipment_quota_status == 'within_plan'"
+                    decoration-danger="equipment_quota_status == 'exceeds_plan'"
+                    decoration-warning="equipment_quota_status == 'no_plan'"/>
+                <field name="request_status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="approval_request_action_equipment" model="ir.actions.act_window">
+        <field name="name">Equipment Requisitions</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_equipment_request', '=', True)]</field>
+    </record>
+    <record id="approval_request_action_equipment_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="approval_request_view_list_equipment"/>
+        <field name="act_window_id" ref="approval_request_action_equipment"/>
+    </record>
+    <record id="approval_request_action_equipment_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="approvals.approval_request_view_form"/>
+        <field name="act_window_id" ref="approval_request_action_equipment"/>
+    </record>
+</odoo>

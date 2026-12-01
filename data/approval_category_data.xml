@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="approval_category_equipment_request" model="approval.category">
+            <field name="name">Equipment Requisition</field>
+            <field name="description">Equipment requisition against an approved equipment plan.</field>
+            <field name="sequence">2</field>
+            <field name="is_equipment_request" eval="True"/>
+            <field name="has_equipment_scope">required</field>
+            <field name="has_equipment_department">required</field>
+            <field name="has_equipment_project">required</field>
+            <field name="has_equipment_category">required</field>
+            <field name="has_equipment_quantity">required</field>
+            <field name="has_equipment_justification">required</field>
+            <field name="manager_approval">required</field>
+            <field name="approver_sequence" eval="True"/>
+            <field name="approval_minimum">1</field>
+            <field name="automated_sequence" eval="True"/>
+            <field name="sequence_code">EQ</field>
+            <field name="requirer_document">optional</field>
+        </record>
+    </data>
+</odoo>

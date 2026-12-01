@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="equipment_request_fill_view_form" model="ir.ui.view">
+        <field name="name">equipment.request.fill.form</field>
+        <field name="model">equipment.request.fill</field>
+        <field name="arch" type="xml">
+            <form string="Fill units">
+                <div class="text-muted mb-3">
+                    Leave a row empty to fill it later.
+                    A project request accepts a project transfer into one of its departments or opening purchase.
+                    A department request accepts an internal transfer or opening purchase.
+                </div>
+                <field name="request_id" invisible="1"/>
+                <field name="equipment_plan_scope" invisible="1"/>
+                <field name="line_ids">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="company_id" column_invisible="1"/>
+                        <field name="department_ids" column_invisible="1"/>
+                        <field name="category_id" column_invisible="1"/>
+                        <field name="fill_type"/>
+                        <field name="department_id"
+                            invisible="parent.equipment_plan_scope != 'project' or not fill_type"
+                            required="parent.equipment_plan_scope == 'project' and fill_type"/>
+                        <field name="equipment_id"
+                            readonly="fill_type == 'open_purchase'"
+                            required="fill_type and fill_type != 'open_purchase'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

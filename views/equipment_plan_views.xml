@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="equipment_plan_view_list" model="ir.ui.view">
+        <field name="name">equipment.plan.list</field>
+        <field name="model">equipment.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="plan_scope"/>
+                <field name="department_id"/>
+                <field name="department_ids" widget="many2many_tags" optional="show"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_days" string="Duration (days)"/>
+                <field name="state" widget="badge"
+                    decoration-info="state == 'draft'"
+                    decoration-success="state == 'approved'"
+                    decoration-muted="state == 'closed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="equipment_plan_view_form" model="ir.ui.view">
+        <field name="name">equipment.plan.form</field>
+        <field name="model">equipment.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_approved" type="object" string="Approve"
+                        class="btn-primary" invisible="not can_manage_plan or state != 'draft'"/>
+                    <button name="action_close" type="object" string="Close"
+                        invisible="not can_manage_plan or state != 'approved'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                        invisible="not can_manage_plan or state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_requests" type="object" class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="request_count" widget="statinfo" string="Requests"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Fleet Expansion 2026" readonly="not can_manage_plan or state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="can_manage_plan" invisible="1"/>
+                            <field name="plan_scope" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="not can_manage_plan or state != 'draft'"
+                                invisible="plan_scope != 'department'"
+                                required="plan_scope == 'department'"/>
+                            <field name="department_mode" readonly="not can_manage_plan or state != 'draft'"
+                                invisible="plan_scope != 'project'"
+                                required="plan_scope == 'project'"/>
+                            <field name="department_ids" widget="many2many_tags"
+                                readonly="not can_manage_plan or state != 'draft'"
+                                invisible="plan_scope != 'project' or department_mode == 'create'"
+                                required="plan_scope == 'project' and department_mode == 'existing'"/>
+                            <field name="new_department_name" readonly="not can_manage_plan or state != 'draft'"
+                                invisible="plan_scope != 'project' or department_mode != 'create'"
+                                required="plan_scope == 'project' and department_mode == 'create'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="not can_manage_plan or state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_start" readonly="not can_manage_plan or state != 'draft'"/>
+                            <field name="date_end" readonly="not can_manage_plan or state != 'draft'"/>
+                            <field name="duration_days" string="Duration (days)"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Equipment" name="lines">
+                            <field name="line_ids" readonly="not can_manage_plan or state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="plan_scope" column_invisible="1"/>
+                                    <field name="category_id"/>
+                                    <field name="date_start" required="1"/>
+                                    <field name="date_end" required="1"/>
+                                    <field name="planned_quantity"/>
+                                    <field name="budgeted_cost" groups="maintenance.group_equipment_manager" optional="hide"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="equipment_plan_view_search" model="ir.ui.view">
+        <field name="name">equipment.plan.search</field>
+        <field name="model">equipment.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="department_ids"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="department" string="Departmental" domain="[('plan_scope', '=', 'department')]"/>
+                <filter name="project" string="Project-Based" domain="[('plan_scope', '=', 'project')]"/>
+                <group>
+                    <filter name="group_scope" string="Scope" context="{'group_by': 'plan_scope'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="equipment_plan_action" model="ir.actions.act_window">
+        <field name="name">Equipment Planning</field>
+        <field name="res_model">equipment.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="equipment_plan_view_search"/>
+    </record>
+</odoo>

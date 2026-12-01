@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="equipment_plan_company_rule" model="ir.rule">
+        <field name="name">Equipment plan: multi-company</field>
+        <field name="model_id" ref="model_equipment_plan"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="equipment_plan_line_company_rule" model="ir.rule">
+        <field name="name">Equipment plan line: multi-company</field>
+        <field name="model_id" ref="model_equipment_plan_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="equipment_request_unit_company_rule" model="ir.rule">
+        <field name="name">Equipment unit: multi-company</field>
+        <field name="model_id" ref="model_equipment_request_unit"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="equipment_plan_user_rule" model="ir.rule">
+        <field name="name">Equipment plan: users</field>
+        <field name="model_id" ref="model_equipment_plan"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="equipment_plan_manager_rule" model="ir.rule">
+        <field name="name">Equipment plan: equipment managers</field>
+        <field name="model_id" ref="model_equipment_plan"/>
+        <field name="groups" eval="[(4, ref('maintenance.group_equipment_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="equipment_plan_approval_rule" model="ir.rule">
+        <field name="name">Equipment plan: approval officers</field>
+        <field name="model_id" ref="model_equipment_plan"/>
+        <field name="groups" eval="[(4, ref('approvals.group_approval_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="equipment_plan_owner_rule" model="ir.rule">
+        <field name="name">Equipment plan: department or project manager</field>
+        <field name="model_id" ref="model_equipment_plan"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|',
+            '&amp;', ('plan_scope', '=', 'department'), ('department_id.manager_id.user_id', '=', user.id),
+            '&amp;', ('plan_scope', '=', 'project'), ('department_ids.manager_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="equipment_plan_line_user_rule" model="ir.rule">
+        <field name="name">Equipment plan line: users</field>
+        <field name="model_id" ref="model_equipment_plan_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="equipment_plan_line_manager_rule" model="ir.rule">
+        <field name="name">Equipment plan line: equipment managers</field>
+        <field name="model_id" ref="model_equipment_plan_line"/>
+        <field name="groups" eval="[(4, ref('maintenance.group_equipment_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="equipment_plan_line_approval_rule" model="ir.rule">
+        <field name="name">Equipment plan line: approval officers</field>
+        <field name="model_id" ref="model_equipment_plan_line"/>
+        <field name="groups" eval="[(4, ref('approvals.group_approval_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="equipment_plan_line_owner_rule" model="ir.rule">
+        <field name="name">Equipment plan line: department or project manager</field>
+        <field name="model_id" ref="model_equipment_plan_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|',
+            '&amp;', ('plan_id.plan_scope', '=', 'department'), ('plan_id.department_id.manager_id.user_id', '=', user.id),
+            '&amp;', ('plan_id.plan_scope', '=', 'project'), ('plan_id.department_ids.manager_id.user_id', '=', user.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>
